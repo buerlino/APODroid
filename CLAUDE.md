@@ -200,6 +200,11 @@ What each brought: the tags and `changelogs/<versionCode>.txt`.
 - 1.0.0 (17): 2026-11-28, 0.10.0's code unchanged, after five days of the real week (WK) on the FP6, the tablet
   and the Jelly Star with no `BUG:` (user, 2026-11-28: "just release 1.0.0 now", before the planned 7 days; CR2
   skipped; the log line `Refresh: … new post` left for 1.0.1). Changelog `17.txt` approved by the user.
+- 1.0.1 (18): 2026-12-01, a hotfix (user, 2026-12-01: "manual you should always be allowed"): ⛶'s
+  "Sideways" on every picture, not only a landscape one (Auto's turn stays landscape-only), the
+  sideways subject noted for any shape; and the log line `Refresh: … new post`. Checked: the
+  `:core` tests and the debug build; not run on a device (none connected). Changelog `18.txt`
+  approved by the user.
 
 ## Data source (checked 2026-10-01)
 
@@ -915,8 +920,8 @@ set it as wallpaper, and on video days kept the old wallpaper.
   exists and no subject is noted for its date and picture URL, a copy decoded upright
   (`ImageDecoder`, EXIF turned; `setTargetSampleSize`, the largest power of 2 keeping the
   shorter side at least 512 px, as SA2's test; software), its pixels `boxResize`d to
-  `subjectCopySize`, then `:core`'s `subjectPosition` upright and, for a landscape picture
-  (`sidewaysHelps`), sideways (SA3c: `sidewaysSubjectPosition`, the same decoded pixels turned
+  `subjectCopySize`, then `:core`'s `subjectPosition` upright and sideways, any shape since
+  2026-12-01 (⛶'s pill turns any picture; a post noted before keeps the middle sideways) (SA3c: `sidewaysSubjectPosition`, the same decoded pixels turned
   clockwise, their own copy and map, as SA0's method on the turned picture), by the screen's
   portrait size; noted in one edit as
   `<source>.subjectDate`, `subjectUrl`, `subjectPosition`, `subjectSideways`. A failure (out of
@@ -1215,8 +1220,9 @@ set it as wallpaper, and on video days kept the old wallpaper.
   picture", a switch, "On"/"Off" with ", not set yet" while it differs.
   **Sideways** (0.8.0, SW2, 2026-11-15; `sideways-0.8.0.md`; issue #4; the texts approved by
   the user, 2026-11-15): in ⛶ mode a toggle at the picture's top right (the top left has "Whole
-  picture"), "Sideways", "✓ Sideways" while on, in the same dark pill, only on a landscape
-  picture (`:core`'s `sidewaysHelps`: wider than high; none on a portrait or square one). On:
+  picture"), "Sideways", "✓ Sideways" while on, in the same dark pill, on every picture (user,
+  2026-12-01: "manual you should always be allowed"; 0.8.0 to 1.0.0 only on a landscape one,
+  `sidewaysHelps`, which now gates Auto's turn alone). On:
   the wallpaper shows the picture turned 90° clockwise (its top at the screen's right; Wallpaper:
   the sideways set), and the frame is the band the turned picture shows (`:core`'s
   `sidewaysFrame`, `Drawing.kt`'s `pictureFrame`), a horizontal band across the page's upright
@@ -1563,7 +1569,8 @@ times (a new post outside the window waits for the next change time; no setting,
 JSON of every source in use also while today's post is stored (not `force`, which is also
 `setDue`'s pull and would put the newest on at once), so it arrives at the next run; the picture
 is downloaded only for a new post (another date or picture URL). Logged `Refresh: APOD
-2026-11-16 same post` (only for today's stored post, else `… stored, nothing newer`, LG) or `… new picture`. **A failed check of a stored day** (night default; the
+2026-11-16 same post` (only for today's stored post, else `… stored, nothing newer`, LG) or `… new picture`; a newer date `Refresh: APOD 2026-11-25 new post`
+(", video" on a video day; 2026-11-25: the FP6's "Skip it" video day left no line). **A failed check of a stored day** (night default; the
 alternative: a problem as any other check): with today's post stored and complete, a failed fetch
 (the network, an HTTP error, `SiteChanged`, a failed download of the second picture) is only
 logged, `Refresh: APOD 2026-11-16 stored, check failed: …`: no `<source>.problem`, no failed

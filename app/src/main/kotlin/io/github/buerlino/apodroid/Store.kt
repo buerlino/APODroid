@@ -58,7 +58,6 @@ import io.github.buerlino.apodroid.core.Part
 import io.github.buerlino.apodroid.core.forPost
 import io.github.buerlino.apodroid.core.framePosition
 import io.github.buerlino.apodroid.core.positionFor
-import io.github.buerlino.apodroid.core.sidewaysHelps
 import io.github.buerlino.apodroid.core.sidewaysOf
 import io.github.buerlino.apodroid.core.sidewaysSubjectPosition
 import io.github.buerlino.apodroid.core.sizeOf
@@ -1004,6 +1003,10 @@ class Store(private val context: Context) {
         }
         // A new post (another date or picture) is marked as its check says; the same post keeps its mark.
         store(latest, gap.takeIf { stored == null || latest.date != stored.date || latest.imageUrl != stored.imageUrl })
+        // A new date was stored silently, so a video day with "Skip it" left no trace (FP6, 25 Nov).
+        if (stored == null || latest.date > stored.date) {
+            AppLog.i("Refresh: ${source.name} ${latest.date} new post${if (url == null) ", video" else ""}")
+        }
         // D1: the job asks every run, also with today's post stored.
         if (stored != null && latest.date == stored.date) {
             // LG: "same post" only for today's; an older stored date is a weekend's check (NASA, Earth).
@@ -1126,7 +1129,7 @@ class Store(private val context: Context) {
      * [source]'s stored post has its picture and no subject is noted for it ([subject]): a copy
      * decoded upright (`ImageDecoder` turns an EXIF photo), sampled by SA2's rule (the largest
      * power of 2 keeping the shorter side at least 512 px), box-resized to [subjectCopySize],
-     * then `:core`'s [subjectPosition] upright and, while [sidewaysHelps], sideways
+     * then `:core`'s [subjectPosition] upright and sideways (any shape: ⛶'s pill turns any picture)
      * ([sidewaysSubjectPosition]: the same decoded pixels turned clockwise, their own copy); noted with
      * the post's date and picture URL in one edit. A failure (out of memory too) is noted
      * without positions, so it isn't tried again for that post, and never fails the refresh.
@@ -1158,12 +1161,11 @@ class Store(private val context: Context) {
             val (w, h) = size.width to size.height
             val (cw, ch) = subjectCopySize(w, h, screen.width, screen.height)
             val copy = boxResize(pixels, dw, dh, cw, ch)
-            val turns = sidewaysHelps(w, h)
             Subject(
                 subjectPosition(copy, cw, ch, w, h, screen.width, screen.height),
-                if (turns) sidewaysSubjectPosition(pixels, dw, dh, w, h, screen.width, screen.height) else null,
+                sidewaysSubjectPosition(pixels, dw, dh, w, h, screen.width, screen.height),
                 limitedSubjectPosition(pixels, dw, dh, w, h, screen.width, screen.height, sideways = false),
-                if (turns) limitedSubjectPosition(pixels, dw, dh, w, h, screen.width, screen.height, sideways = true) else null,
+                limitedSubjectPosition(pixels, dw, dh, w, h, screen.width, screen.height, sideways = true),
             )
         }
         val ms = SystemClock.elapsedRealtime() - started

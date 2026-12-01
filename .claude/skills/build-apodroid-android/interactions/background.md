@@ -190,11 +190,11 @@ set>`] → [`Daily job failed: …`] → [`Daily job: saved: …`] → `Daily jo
   and a page open or Set that skips today's stored post or a check within the hour (T3f1): when the stored post's picture exists and no
   subject is noted for its date and picture URL (a new download, a fake, the update from 0.7.0, a
   death before the note), `noteSubject` decodes a copy (≥ 512 px on the shorter side, upright),
-  computes `:core`'s `subjectPosition` upright and (a landscape picture) sideways (SA3c:
+  computes `:core`'s `subjectPosition` upright and sideways (any shape since 2026-12-01; SA3c:
   `sidewaysSubjectPosition`, the decoded pixels turned clockwise, their own copy), and notes
   `<source>.subjectDate`, `subjectUrl`, `subjectPosition`, `subjectSideways` in one edit: `Subject:
-  APOD 2026-11-16 p=0.78 (sideways 0.50) in 140 ms` (no "(sideways …)" for a portrait or square
-  one). Once per post: the next runs log nothing. A picture that won't decode (or out of memory):
+  APOD 2026-11-16 p=0.78 (sideways 0.50) in 140 ms` (before 2026-12-01 no "(sideways …)" for a
+  portrait or square one). Once per post: the next runs log nothing. A picture that won't decode (or out of memory):
   `Subject: APOD 2026-11-16 couldn't: …`, the date and URL noted without positions (not tried
   again), the refresh goes on; its sets the middle. No `Subject:` line on a video day ("my
   picture" has none). **E8b (SH2c, 0.9.0):** the same note also holds the positions for "Keep

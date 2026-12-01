@@ -174,7 +174,6 @@ import io.github.buerlino.apodroid.core.pictureHours
 import io.github.buerlino.apodroid.core.placing
 import io.github.buerlino.apodroid.core.positionFor
 import io.github.buerlino.apodroid.core.screensOf
-import io.github.buerlino.apodroid.core.sidewaysHelps
 import io.github.buerlino.apodroid.core.SHARP_LIMIT
 import io.github.buerlino.apodroid.core.limitBites
 import io.github.buerlino.apodroid.core.limitedLayout
@@ -1862,10 +1861,9 @@ class MainActivity : ComponentActivity() {
                     style = MaterialTheme.typography.labelLarge,
                 )
             }
-            // Crop mode's "Sideways" (SW2), at the top right: only a landscape picture gains by the turn
-            // (by its file's upright size, SW3, the page's decoded picture as a fallback).
-            val upright = uprightSizes[source] ?: IntSize(picture.width, picture.height)
-            if (crop && sidewaysHelps(upright.width, upright.height)) {
+            // Crop mode's "Sideways" (SW2), at the top right, on every picture (user, 2026-12-01: by
+            // hand always; only Auto's turn is for landscape pictures alone, `:core`'s sidewaysOf).
+            if (crop) {
                 val sidewaysChanged = cropSideways != turnsSideways(post, stored.parts.forPost(post)?.sideways)
                 Text(
                     (if (cropSideways) "✓ " else "") + "Sideways",

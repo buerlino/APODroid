@@ -163,7 +163,7 @@ From the stored records (`Store.screenState`); with three sources only; hidden i
 - **H1 NASA page:** "On home screen". **APOD page:** "On lock screen". **Earth page:** no chip. NOW.
 - **H2 Both screens on the same post:** "On wallpaper". NOT NOW (needs equal columns).
 - **H3 In crop mode** the chip's place holds the "Whole picture" toggle. NOW (K-group). The top
-  right holds "Sideways" on a landscape picture (K16), so the chip's corner stays the top left.
+  right holds "Sideways" (K16), so the chip's corner stays the top left.
 
 ### K. ⛶ crop mode (MA:1450-1547, 1709-1818, 2033-2136; ST:413-465)
 
@@ -245,8 +245,10 @@ sideways branch). Needs a landscape picture on the shown page (today's, or 9 Nov
   pill), white while it equals what the stored part puts on (the noted value, else Auto's turn,
   0.9.0, K24); "Whole picture" stays at the top left. Screen
   readers: "Sideways", a switch, "Off". No log.
-  - **K16a ⛶ on a portrait or square picture:** no "Sideways" pill (`sidewaysHelps`: wider than high,
-    by the file's upright size, `uprightSize`, SW3).
+  - **K16a ⛶ on a portrait or square picture:** the "Sideways" pill too (user, 2026-12-01; until 1.0.0
+    none). On: the frame is a horizontal band across the page's upright
+    picture, narrower than a landscape one's, dragged up and down as K16b; ✓ `…, sideways`; under Auto at
+    the post's sideways subject (noted for any shape since 2026-12-01; a post noted before: the middle).
   - **K16b Tap "Sideways".** "✓ Sideways" in tertiary (", not set yet"); the frame becomes a band of the
     screen's shape turned (a horizontal band across the full width on a normal wide picture, its
     height = the picture's width × screen width ÷ screen height: 3630×2408 on 1080×2408 gives 1628

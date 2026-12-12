@@ -1,0 +1,1 @@
+- Changing Size (Centre, Auto, Live) now resets ⛶'s choices for the current pictures (Sideways, Whole picture, a moved frame)

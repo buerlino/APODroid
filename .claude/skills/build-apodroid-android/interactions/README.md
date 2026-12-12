@@ -46,6 +46,9 @@ same day (113 cases). `CLAUDE.md` wins where a map disagrees.
   post): background E9 (E9a–E9d) and P23–P25. Line numbers not moved.
 - 2026-11-17, SH2c (0.9.0, Keep pictures sharp): setup A3, A5, Y (Y1–Y5), P34d–P34e; page K34
   (K34a–d), §4 36; background E8b, F17, P26. Line numbers not moved.
+- 2026-12-12, 1.0.2 (a Set that changes Size clears ⛶'s parts of every source): live Z1–Z7 (their
+  line numbers the 1.0.2 working tree's), N1, §0, §2, T17, T38, T40–T42; setup J1, X4, X5, P33;
+  page K24a, K24c, K30, K33, §4 35. Other line numbers not moved.
 
 ## The SUSPECTs and FAILs of 15 Nov and what became of them
 

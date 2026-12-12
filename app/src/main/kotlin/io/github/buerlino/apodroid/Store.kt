@@ -110,6 +110,7 @@ import io.github.buerlino.apodroid.core.usEastern
 import io.github.buerlino.apodroid.core.videoDayKept
 import io.github.buerlino.apodroid.core.renditionUrl
 import io.github.buerlino.apodroid.core.originalSize
+import io.github.buerlino.apodroid.core.partsAfterSet
 import io.github.buerlino.apodroid.core.takesOriginal
 import java.io.File
 import java.io.IOException
@@ -370,7 +371,7 @@ class Store(private val context: Context) {
 
     /**
      * Blocking. "Set as wallpaper": saves [setup] in one commit (the list with [putColumns], so
-     * [lastScreens] follows; ⛶'s parts), the draft "my picture" renamed into place first when
+     * [lastScreens] follows; ⛶'s parts, none when Size changed: [partsAfterSet]), the draft "my picture" renamed into place first when
      * this Set's own draft holds the pick ([pick]: a second page without one leaves the stored
      * picture and the first page's draft file alone, B11), then
      * [restartAndForget]: the records of the screens with a column are forgotten (the change
@@ -423,7 +424,12 @@ class Store(private val context: Context) {
             if (setup.allSources) putString("order", order.joinToString(",") { it.name })
             if (newOrder) putString("orderFrom", from.toString())
             putString("videoDays", setup.videoDays.name)
-            for ((source, part) in setup.parts) putPart(source, part)
+            // 1.0.2: a new Size clears ⛶'s parts, so each picture goes on as the new Size says.
+            if (setup.size != was.size) {
+                for (source in Source.entries) removePart(source)
+                if (was.parts.isNotEmpty() || setup.parts.isNotEmpty()) AppLog.i("Set: Size ${was.size.name.lowercase()} → ${setup.size.name.lowercase()}, ⛶'s parts cleared")
+            }
+            for ((source, part) in partsAfterSet(was.size, setup.size, setup.parts)) putPart(source, part)
             putRestart(restart)
             commit()
         }
@@ -441,6 +447,11 @@ class Store(private val context: Context) {
         putBoolean(source.key("whole"), part.whole)
         // Null (SW3): Auto's turn decides, so the key goes.
         part.sideways?.let { putBoolean(source.key("sideways"), it) } ?: remove(source.key("sideways"))
+    }
+
+    /** No ⛶ part for [source] (1.0.2: a Set that changed Size, [partsAfterSet]). */
+    private fun SharedPreferences.Editor.removePart(source: Source) {
+        for (key in listOf("cropDate", "cropUrl", "cropPosition", "whole", "sideways")) remove(source.key(key))
     }
 
     /**

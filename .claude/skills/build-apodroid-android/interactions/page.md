@@ -300,13 +300,13 @@ faked with the galaxy text (setup.md X), the stored Size Auto.
   - **K24a ✓ untouched and undragged:** nothing set (K28); no `<source>.sideways` key (null, Auto's
     turn). **Dragged, ✓:** "Wallpaper set", `Part: wallpaper set: … , sideways` (no `auto turn`: the
     part notes it), `<source>.cropPosition` and `<source>.sideways=true` noted (0.9.0: ✓ notes the
-    orientation with a dragged position), so Size Centre and Set later keeps the band sideways at its
-    place (no jump to the other axis).
+    orientation with a dragged position), so a Set with the same Size keeps the band sideways at its
+    place (no jump to the other axis); a Set that changes Size clears the part (1.0.2, live.md Z).
   - **K24b Tap it off, ✓:** "Wallpaper set", upright (`setStream`, no ", sideways"),
     `<source>.sideways=false`: this picture only; the next post (K23) by Auto's turn again.
   - **K24c Tap it off and on again, ✓:** nothing set (the value used unchanged), but
-    `<source>.sideways=true` noted (a touched pill notes its value), so Size Centre later keeps
-    this picture sideways.
+    `<source>.sideways=true` noted (a touched pill notes its value), so this picture stays sideways
+    whatever Auto's turn later says (a changed text); a Set that changes Size clears it (1.0.2, live.md Z).
 - **K25 The stored Size Centre, a part ✓'d on:** stays sideways (setup.md X4). The draft's Size Auto,
   not Set: ⛶ still opens as stored (✓ sets by the stored setup).
 - **K26 A part's position from before 0.9.0** (a number, no `<source>.sideways`): its number stays
@@ -326,10 +326,12 @@ the frame is dragged. Set up: a picture whose noted subject moves the frame off 
   position wins over Auto); `<source>.cropPosition` noted. ⛶ again opens at the dragged place.
   - **K29a A drag that ends exactly where Auto had it:** saved (`cropPosition` noted), no set, no
     toast (as K24c).
-- **K30 "Whole picture" on, ✓ without a drag; then Setup › Size Centre, Set.** The part keeps no
-  `<source>.cropPosition` (null: undragged): the whole picture goes on. "Whole picture" off and ✓ again
-  (still no drag): Fill at the middle with Centre, at the subject with Auto (`, auto 0.xx` in the
-  set's line). A part ✓'d by 0.7.0 keeps its number (no migration).
+- **K30 "Whole picture" on, ✓ without a drag; then Setup › Size Centre, Set.** Since 1.0.2 the Set
+  that changes Size clears the part (live.md Z3): `Set: Size auto → centre, ⛶'s parts cleared`, Fill at
+  the middle, no whole picture; ⛶ opens with "Whole picture" off. With the same Size (Z4) the part
+  keeps no `<source>.cropPosition` (null: undragged) and its whole picture goes on again; "Whole
+  picture" off and ✓ (still no drag): Fill at the middle with Centre, at the subject with Auto
+  (`, auto 0.xx` in the set's line). A part ✓'d by 0.7.0 keeps its number (no migration).
 - **K31 The pill on an undragged frame** (a landscape picture): the band jumps to the sideways
   subject's position (`subjectSideways`, the middle without one or with Centre); tap it back: the
   upright one. After a drag (K29) ✓ notes the orientation (K24a); a part ✓'d with a position keeps it
@@ -347,8 +349,9 @@ the frame is dragged. Set up: a picture whose noted subject moves the frame off 
     `cropPosition` (`sideways=false`). Before B32 the upright frame was set at the band's number.
 - **K32 Rotate in crop mode:** crop mode closes (K12); an undragged part stays undragged. A Set with
   crop mode open (K21) stores the undragged part with the setup: `cropPosition` absent.
-- **K33 A dragged part, then Size Centre ↔ Auto and Set:** the part's position stays (the drag wins);
-  an undragged one (K30) follows Size.
+- **K33 A dragged part, then Size Centre ↔ Auto and Set:** since 1.0.2 the part is cleared, dragged or
+  not (live.md Z3): `Set: Size <old> → <new>, ⛶'s parts cleared`, the frame where the new Size puts it
+  (Centre the middle, Auto the subject), C6 (live.md) nothing. Before 1.0.2 the drag stayed.
 - **K34 Keep pictures sharp** (0.9.0, SH2c; setup.md Y; `cropRect`, `storedLimit`, `sharpBites`): while
   the **stored** "Keep pictures sharp" is on, the stored Size Centre or Auto and the limit bites for
   the file in the orientation used (`uprightSizes`, `:core`'s `limitBites`), the frame shown is the
@@ -642,8 +645,8 @@ settings). Deletions and restores are part of the list.
     pill on an undragged frame jumps to `subjectSideways`. **K31a** (FP1): drag sideways, pill off,
     ✓: no `cropPosition`, the next Set `, auto <p>`.
 34. **setup.md J6** removed (0.9.1: "Centre when unsure" gone; Auto always places the frame on the subject).
-35. **K30, K33**: an undragged Whole part, Size Centre ↔ Auto and Set: the undragged frame follows
-    Size, a dragged one stays.
+35. **K30, K33** (1.0.2): an undragged Whole part, and a dragged one, Size Centre ↔ Auto and Set:
+    each cleared (`⛶'s parts cleared`), the frame where the new Size puts it, no whole picture.
 36. **K34, K34a–d** (SH2c; 0.9.0): APOD 1500×1022 faked (the horizon text), "Keep pictures sharp" on
     and Set: ⛶'s frame wider than with it off (screenshot both), at `subjectPositionSharp`; drag, ✓:
     `, sharp ×2.00`; a 300×200 picture: no drag; "Whole picture": the preview at 2×.

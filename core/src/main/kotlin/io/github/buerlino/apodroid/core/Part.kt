@@ -64,3 +64,11 @@ fun notedPosition(moved: Boolean, dragged: Float, previous: Part?, sideways: Boo
  */
 fun notedSideways(touched: Boolean, moved: Boolean, shown: Boolean, previous: Boolean?): Boolean? =
     if (touched || moved) shown else previous
+
+/**
+ * The parts a Set keeps (1.0.2, user, 2026-12-12: "the change from centre to auto to live is
+ * hierarchically higher than the sideways"): none when the Set changes Size ([was] to [now]), so
+ * every picture goes on as the new Size says and ⛶ adjusts it again; else [parts] as they are.
+ */
+fun partsAfterSet(was: Size, now: Size, parts: Map<Source, Part>): Map<Source, Part> =
+    if (now != was) emptyMap() else parts

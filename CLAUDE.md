@@ -205,6 +205,18 @@ What each brought: the tags and `changelogs/<versionCode>.txt`.
   sideways subject noted for any shape; and the log line `Refresh: … new post`. Checked: the
   `:core` tests and the debug build; not run on a device (none connected). Changelog `18.txt`
   approved by the user.
+- 1.0.2 (19): 2026-12-12, user: a Set that changes Size clears ⛶'s parts (Settings: Size).
+  Checked: the `:core` tests, the release build and lint; on the FP6 (2026-12-12, the user's
+  release-signed build over 1.0.1, setup and Live kept): with today's APOD ✓'d Sideways under Live,
+  Size Auto and Set logged `Set: Size live → auto, ⛶'s parts cleared` and set it upright at Auto's
+  subject; Size Live and Set (picker, both screens) handed it over upright. **The Android 14
+  emulator** (2026-12-12, the debug build, wiped): live.md's Z1–Z7 and T40–T42 pass, no crash: Auto ↔
+  Centre with a dragged frame (cleared, the middle at `mCropHint` 553–1037 of 1590, ⛶ reopened there;
+  then Auto's 0.33), a same-Size Set keeping a drag, Sideways and Whole picture (also under Live), Set
+  with ⛶ open and a drag (closed, dropped), no line without a part, the picker's Cancel clearing
+  nothing, Auto → Live and Live → Auto with Sideways and Whole picture, and APOD, NASA and Earth parts
+  all cleared by one Set (NASA handed over upright, the lock screen's APOD at the middle). Changelog
+  `19.txt` approved with the release (user, 2026-12-12: "we can publish").
 
 ## Data source (checked 2026-10-01)
 
@@ -456,7 +468,13 @@ set it as wallpaper, and on video days kept the old wallpaper.
     Auto, and 0.7.0's `FILL` reads as Auto until the first Set rewrites it, no migration: an
     update shows Auto selected, unhighlighted, and sets nothing). Part of the draft (`Setup.size`, `saveSetup`, the saved state, the
     highlight, "Selected, not set yet"); a changed Size is another change for "the order alone"
-    (OR2). Centre and Auto ("Fill" in the texts below: a still set): every set still (Wallpaper), a still set replacing APODroid's live wallpaper
+    (OR2). **A Set that changes Size clears ⛶'s parts** (1.0.2, user, 2026-12-12: "the change
+    from center to auto to live is hierarchically higher than the sideways"; on the FP6 a picture
+    ✓'d Sideways went on sideways in Live too): every source's part (Sideways, Whole picture, a
+    dragged frame) removed in `saveSetup`'s commit (`:core`'s `partsAfterSet`, `PartTest`), so each
+    picture goes on as the new Size says and ⛶ adjusts it again; an open ⛶ closes (Set's tap keeps its part first); logged `Set: Size
+    auto → live, ⛶'s parts cleared` when there was one. A Set with the same Size keeps them; a
+    picker back-out or "Lock screen" alone saves nothing, so nothing is cleared. Centre and Auto ("Fill" in the texts below: a still set): every set still (Wallpaper), a still set replacing APODroid's live wallpaper
     like any other; Centre's frame the middle, Auto's on the subject (Wallpaper: Auto). Live: home's picture goes to the engine while Android's picker put it on
     home (Wallpaper: Live), else still at the middle; Set opens the picker when home isn't covered
     (Set as wallpaper). Setup's summary ends " · Live". **The status line** "Live isn't on. Set
@@ -1166,7 +1184,8 @@ set it as wallpaper, and on video days kept the old wallpaper.
   survive (user, 2026-10-22: left as is). A Set while crop mode is open keeps the dragged part
   in its draft and stores it with the setup. The position (0–1) is per source for that post
   only (date and picture URL), so each new picture starts where the stored Size puts it (a new
-  post drops a draft part); the job uses only the stored one. The user's own picture (video
+  post drops a draft part); the job uses only the stored one. A Set that changes Size drops every
+  part, the draft's too (1.0.2; Settings: Size). The user's own picture (video
   days) is always centred.
   **⛶ from the subject, an undragged part** (SA3b, 2026-11-15; Next features, 0.8.0: Fill's
   frame on the subject): ⛶ opens where the screen has the frame, `:core`'s `framePosition` for

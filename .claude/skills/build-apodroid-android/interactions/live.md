@@ -53,7 +53,9 @@ Tap "Set as wallpaper" → `setting = true` → `Store.opensPicker(draft)` (`:co
   `NONE`/`LOCK_ONLY` → `Set: no pick,
   nothing saved` (no toast, draft and highlight stay). `GO` → `saveSetup` → `update(set = true)` →
   toast. After any Set that got to `saveSetup`: `scheduleJob` (daily on: `Daily job: alarms for …`)
-  or `DailyJob.cancel` (daily off).
+  or `DailyJob.cancel` (daily off). **Since 1.0.2** `saveSetup` clears ⛶'s parts of every source
+  when the draft's Size differs from the stored one (Z); a Set that doesn't reach `saveSetup` (the
+  back-outs, "Lock screen" alone) clears nothing.
 
 Inside `setDue` (Store.kt:1242), in this order: `lostLive` (Live.kt:179: home noted live and home not
 live → forget home (+lock with a column) → `Live: home isn't live, Fill on HOME+LOCK`; **else** the
@@ -180,6 +182,7 @@ Set as wallpaper
          ├─ from P3 (daily off): K17 home, K18 back
          └─ leaving the picker: L1–L4, L6, L7
 Afterwards: A1–A10      Outside the app: X1–X9
+Any Set that saves with the draft's Size ≠ the stored one: ⛶'s parts cleared → Z1–Z7 (1.0.2)
 ```
 
 ---
@@ -194,9 +197,10 @@ Format: **id** — preconditions | steps | expected screen | expected log | adb 
 **N1** Size Auto from P1 (M-DIFF, the phone now).
 - Steps: Setup › Size › Auto; Set.
 - Screen: Toast WS. Setup closes; summary "Home: NASA · Lock: APOD · 06:00" (no " · Live"). Home: NASA
-  13 Nov still (the stored ⛶ part, else Auto's subject); lock: APOD 15 Nov still. Status lines Home/Lock, no "Live
-  isn't on".
-- Log: `Set: wallpaper set: Of(source=NASA, date=2026-11-13, …) on HOME, Of(source=APOD, date=2026-11-15, …) on LOCK`
+  13 Nov still at Auto's subject (1.0.2: the Set changed Size, so ⛶'s parts are cleared, Z); lock: APOD
+  15 Nov still. Status lines Home/Lock, no "Live isn't on".
+- Log: `Set: Size live → auto, ⛶'s parts cleared` (only when a part was stored, Z7), then
+  `Set: wallpaper set: Of(source=NASA, date=2026-11-13, …) on HOME, Of(source=APOD, date=2026-11-15, …) on LOCK`
   (order HOME, LOCK), `Live: engine 1 destroyed` (14+: its flags, as at its creation; 7299474 logged "home"), `Daily job: alarms for …`. No `not noted live`
   (Size Auto, Live.kt:262).
 - adb: C2 both ImageWallpaper, two ids; C3 `size=AUTO`, no `wallpaperLive` keys.
@@ -714,6 +718,104 @@ Live, home live, `am force-stop`, then the page.
   process, Live stays, nothing set (on 14+ the line above says `engine bound` while Android doesn't
   name APODroid's: L8f1's split state on the tablet is the key case).
 
+### Z: a Size change clears ⛶ (1.0.2)
+
+User, 2026-12-12 (the FP6: ⛶'s Sideways for today's APOD carried over into Live): Size is above ⛶.
+A Set that saves (`Store.saveSetup`, Store.kt:393) with the draft's Size ≠ the stored one removes
+⛶'s part of **every** source in the same commit (Store.kt:428–432, `removePart` 452–455: `cropDate`,
+`cropUrl`, `cropPosition`, `whole`, `sideways`; APOD's keys unprefixed, NASA's `nasa.`, Earth's
+`earth.`), and the draft's parts aren't written (`:core`'s `partsAfterSet`, Part.kt:73;
+`PartTest.aSetThatChangesSizeKeepsNoPart`, PartTest.kt:124). Set then forgets the records as always,
+so every screen goes on as the new Size says: no Sideways, no Whole picture, no dragged frame (Auto
+may still turn an APOD landscape by its text, Auto's turn). The log line
+`Set: Size <old> → <new>, ⛶'s parts cleared` (lower case: `centre`, `auto`, `live`) comes from
+`saveSetup`, before the set lines, only when a part was stored or in the draft (Store.kt:430). The
+page: Set's tap closes an open ⛶ first (`keepPart`, MainActivity.kt:1197, its part in the draft,
+then cleared by the save), and the run's
+redraw reads the draft's parts again from the store (`readStatus`, MainActivity.kt:857–859), so ⛶
+opens afresh. Line numbers of the 1.0.2 working tree (c077c89 + the change).
+
+**C6 parts** (debuggable build): `adb shell run-as io.github.buerlino.apodroid cat shared_prefs/apodroid.xml | grep -E 'name="((nasa|earth)\.)?(cropDate|cropUrl|cropPosition|whole|sideways)"'`
+(`live.whole` and `live.sideways` don't match; read them with C3's `live\.` part or `grep 'live\.'`).
+
+**Z1** Auto → Live with home's picture ✓'d Sideways (the FP6's case). Stored Size Auto, P0, home's
+source (today's APOD in A-B, or NASA in M-DIFF) ✓'d with "Sideways" on (`Part: wallpaper set: … on
+HOME[+LOCK], sideways`; C6 `sideways=true` or `nasa.sideways=true`).
+- Steps: Setup › Size › Live; Set › dialog › OK › Set wallpaper › Home screen (or "Home screen and
+  lock screen" with equal columns).
+- Screen: Toast WS; the engine pans the picture **upright** (the original's top up), the lock screen
+  (its own column) a still as its Size says. ⛶ on that page: Live's frame upright, "Sideways" and
+  "Whole picture" off.
+- Log: `Set: Android's live wallpaper picker`, `Live: back from the picker, a wallpaper changed, home
+  live`, `Set: Size auto → live, ⛶'s parts cleared`, then `Set: … wallpaper shown live: Of(source=…)
+  on HOME` **without** ", sideways"; the engine's `Live: decoded W×H` in the picture's own shape (a
+  landscape one W > H), `Live: drew …`.
+- adb: C6 nothing for any source; `live.sideways=false` (Live never turns by Auto's turn, setup.md X5),
+  `live.whole=false`.
+
+**Z2** Live → Auto or Centre with a sideways or whole part. Stored Live, home live (T0 or A-B), a part
+✓'d under Live: home's source with "Whole picture" or "Sideways" (A5, A5s), or the lock screen's
+source with a drag or "Sideways" (A6).
+- Steps: Size › Auto (Z2a) or Centre (Z2c); Set (no dialog).
+- Screen: Toast WS; the engine gone; both screens stills. Whole gone (Fill), Sideways gone, the drag
+  gone. **Z2a Auto:** the frame at the subject; an APOD landscape picture whose text has no up goes on
+  sideways again by Auto's turn (setup.md X3), NASA's and Earth's and APOD's with an up upright.
+  **Z2c Centre:** upright at the middle.
+- Log: `Set: Size live → auto, ⛶'s parts cleared` (or `→ centre`), `Set: wallpaper set: … on
+  <screens>[, auto 0.xx][, sideways, auto turn][, darker …]` (Z2a; never ", sideways" alone: that's
+  the pill's), Z2c without `, auto` and without ", sideways"; `Live: engine <flags> destroyed`.
+- adb: C6 nothing; C2 no APODroid component.
+
+**Z3** Centre ↔ Auto with a dragged frame. Stored Auto, a part dragged and ✓'d (`cropPosition` in C6;
+the set's line without `, auto`).
+- Steps: Size › Centre; Set. Then drag and ✓ again under Centre; Size › Auto; Set.
+- Screen: Toast WS each time. Centre: the middle, not the drag; Auto: the subject, not the drag (on a
+  landscape APOD without an up, the sideways subject: Auto's turn). ⛶ again opens at the new Size's
+  frame (Centre the middle, Auto the subject), "Sideways" as Auto's turn says.
+- Log: `Set: Size auto → centre, ⛶'s parts cleared`, `Set: wallpaper set: … on <screens>` without
+  `, auto`; then `Set: Size centre → auto, ⛶'s parts cleared`, `Set: wallpaper set: …, auto 0.xx`
+  (none when the subject is at 0.50).
+- adb: C6 nothing after each Set. Was before 1.0.2: the drag stayed (page.md K33).
+
+**Z4** A Set with the same Size keeps the part. Any stored Size, a part stored (dragged, Sideways or
+Whole picture).
+- Steps: Set unchanged; or another change (Where, the list, New picture at, Darken); or Size changed
+  in the draft and back before Set (the draft's Size equals the stored one: no highlight).
+- Screen: as before 1.0.2: the part's frame, sideways or whole picture goes on again; ⛶ opens on it.
+- Log: no `⛶'s parts cleared`; the set's line with the part (`, sideways` without `auto turn`, no
+  `, auto` after a drag).
+- adb: C6 keys unchanged (`cropDate`, `cropUrl`, the part's `cropPosition`, `whole`, `sideways`).
+
+**Z5** ⛶ open with a drag, Size changed, Set. Stored Auto (or Centre), ⛶ on a Fill source, the frame
+dragged (no ✓), the draft's Size Centre (or Auto) set earlier in Setup.
+- Steps: Set as wallpaper (pinned while Setup is open) with crop mode still open.
+- Screen: crop mode closes at the tap (`keepPart` puts the drag into the draft, MainActivity.kt:1197,
+  1502–1507) and the Set drops it: Toast WS, the new Size's frame, **not** the drag; ⛶ again opens at
+  the new Size's frame. With the draft's Size Live the same after a pick (Z1's dialog and picker).
+- Log: `Set: Size auto → centre, ⛶'s parts cleared` (the draft held a part, even with none stored),
+  the set's line without the drag (Centre: no `, auto`).
+- adb: C6 nothing. (Same Size: the drag is saved with the setup, page.md K21, K32.)
+
+**Z6** The picker's back-outs and "Lock screen" alone clear nothing. Stored Auto (or Centre), a part
+stored (e.g. Z1's Sideways), the draft's Size Live.
+- Steps: Set › dialog › Cancel (D1–D3); Set › OK › Back from the preview (K1, K9); with home live and
+  equal columns Set › the question › Back (Q4) or OK › Back (Q6); "Lock screen" alone (K4, Q8 on a
+  real phone's picker).
+- Screen: nothing saved (MainActivity.kt:1228–1239 returns before `saveSetup`); the draft's Size Live
+  stays highlighted; the part stays; ⛶ opens on it. "Lock screen" alone: the repair run sets the lock
+  screen by the stored setup and its part (e.g. `, sideways`). With crop mode open and a drag at the
+  tap: crop mode closes (`keepPart`), the drag is held in the page's draft only (not saved) until the
+  next status read (a resume, "Lock screen" alone's redraw) brings back the stored part.
+- Log: `Set: no pick, nothing saved`; no `⛶'s parts cleared`.
+- adb: C6 keys unchanged.
+- "Not now" (Q1–Q3) saves: the stored Size is Live already there, so the Size doesn't change: Z4.
+
+**Z7** No part at all (a fresh install, or after an earlier Size change; C6 empty), any Size change, Set.
+- Screen: as the Size's leaf (N1, N2, K3, …); nothing else changes.
+- Log: no `⛶'s parts cleared` line (Store.kt:430: neither the stored nor the draft's parts hold one).
+- A part of an **older** post (a new post came since its ✓; its `cropDate` still in C6) counts as
+  stored: the line shows although nothing on the screens changes from it.
+
 ---
 
 ## 4. SUSPECTs
@@ -732,7 +834,7 @@ Live, home live, `am force-stop`, then the page.
 
 ---
 
-## 5. Test list for the FP6 (39 cases, in order; each starts where the previous ended)
+## 5. Test list for the FP6 (42 cases, in order; each starts where the previous ended)
 
 On the Android 14 emulator (AOSP's picker; tester-rules-emulator.md): all but what a real phone's
 picker or settings offer (T16, T22, T36: SKIPPED when AOSP 14 has no "Lock screen" answer); ZUI
@@ -768,7 +870,7 @@ T36; in T37 ZUI may share the engine.
 | T14 | A4 | pull to refresh | no toast, nothing set | P2 |
 | T15 | N6 | split back; Set | no dialog, Toast WS, lock APOD still, `Live: engine flags 1` (not on Android 14's AOSP build: no flags change, E14d) | T0 |
 | T16 | X7 (S4) | Android's wallpaper settings › Live wallpapers › APODroid › Set wallpaper › Lock screen (the emulator: SKIPPED when AOSP's settings don't offer it); return to APODroid | `Live: engine 2 created`; since S4's fix the page's load replaces it: `Live: the engine is on the lock screen alone, Fill on LOCK`, `Page: wallpaper set: …APOD… on LOCK`; C2 home APODroid (id unchanged), lock its own still | T0 |
-| T17 | N1 | Size › Auto; Set | Toast WS, both stills, summary without " · Live", `Live: engine <flags> destroyed` | P0 Auto |
+| T17 | N1, Z2 | Size › Auto; Set | Toast WS, both stills, summary without " · Live", `Live: engine <flags> destroyed`; `Set: Size live → auto, ⛶'s parts cleared` (T03 left NASA's part), C6 nothing | P0 Auto |
 | T18 | X4 (S6) | Android's settings › APODroid live › Home screen (note what the preview draws); return; then Set | no hand-over, no status line; engine draws `live.jpg` (`Live: drew Of(source=NASA…)`); Set (Auto) → home still again | P0 Auto |
 | T19 | D1 | Size › Live; Set; Cancel | dialog "…› Home screen"; as T05 | P0, draft Live |
 | T20 | K1, K2 | Set › OK › Set wallpaper › (sheet) Back › Back from preview | no toast, `…nothing changed, home not live`, `Set: no pick, nothing saved`; note the preview's picture | same |
@@ -789,8 +891,11 @@ T36; in T37 ZUI may share the engine.
 | T35 | restore | More NASA pictures on (the list returns: NASA Home screen, APOD Lock screen); Size › Live; Set › dialog "› Home screen" › OK › Set wallpaper › Home screen | Toast WS; C2 home APODroid, lock own still; C5 summary "Home: NASA · Lock: APOD · 06:00 · Live", status Home/Lock, no "Live isn't on"; compare the notes from T01 (New picture at, Change every, order, Advanced) | **T0** |
 | T36 | Q8 (a real phone's picker: the FP6; the emulator only if AOSP 14's preview offers "Lock screen", else SKIPPED) | equalise; Set › the question › OK › Set wallpaper › Lock screen; C2 before and after | toast "Live goes on the home screen. Setup not saved.", Setup open with the highlight; `Live: back from the picker, the lock screen alone`, `Set: no pick, nothing saved`, `Live: the engine is on the lock screen alone, Fill on LOCK`, `Set: the lock screen put back: wallpaper set: …APOD… on LOCK`; C2 home APODroid (same id), lock its own still | T0 + equal draft |
 | T37 | Q7 | Set › the question › OK › Set wallpaper › Home screen; C2 before and after; then, if saved, split back and Set (no dialog), else split back in the draft | note which: id kept → no toast, `… nothing changed, home live`, `Set: no pick, nothing saved`; id changed → Toast WS, `… a wallpaper changed, home live`, lock a NASA still; `…, shared` → as T11 | **T0** |
-| T38 | N1 (Centre, SA3a) | from T0: Size › Centre; Set; then Size › Live; Set › dialog "› Home screen" › OK › Home screen | Centre: no dialog, Toast WS, `Set: wallpaper set: …NASA… on HOME, …APOD… on LOCK` without `, auto`, `Live: engine 1 destroyed`, C3 `size=CENTRE`; back to T0 as T35 | **T0** |
+| T38 | N1 (Centre, SA3a) | from T0: Size › Centre; Set; then Size › Live; Set › dialog "› Home screen" › OK › Home screen | Centre: no dialog, Toast WS, `Set: wallpaper set: …NASA… on HOME, …APOD… on LOCK` without `, auto`, `Live: engine 1 destroyed`, C3 `size=CENTRE`, no `⛶'s parts cleared` (none since T17, Z7); back to T0 as T35 | **T0** |
 | T39 | A5s (SW2) | a landscape picture in home's column (faked, the skill's recipe); ⛶ › Sideways › ✓; then ⛶ › Sideways off › ✓ | `Part: wallpaper shown live: … on HOME, sideways`, `live.sideways=true`, `Live: decoded W×H` with W < H; off: no `, sideways`, `live.sideways=false` | **T0** |
+| T40 | Z4, Z2a (1.0.2) | APOD page (lock's source) › ⛶ › Sideways › ✓; Set (no change); then Size › Auto; Set | ✓: `Part: wallpaper set: …APOD… on LOCK, sideways`, C6 `sideways=true`; the same-Size Set: no `⛶'s parts cleared`, `…APOD… on LOCK, sideways` (no `auto turn`), C6 unchanged; Auto: `Set: Size live → auto, ⛶'s parts cleared`, the lock screen upright (or `, sideways, auto turn` for a landscape APOD without an up), C6 nothing | P0 Auto |
+| T41 | Z5, Z3, Z7 | APOD page › ⛶ › drag (no ✓); Size › Centre; Set with crop mode open; ⛶ (look, Back); Size › Auto; Set | Centre: crop mode closes, Toast WS, `Set: Size auto → centre, ⛶'s parts cleared`, the set's line without `, auto`, the lock screen at the middle, not the drag; ⛶ opens at the middle; C6 nothing. Auto: no `⛶'s parts cleared` (no part), `, auto 0.xx` unless the subject is at 0.50 | P0 Auto |
+| T42 | Z6, Z1 | NASA page (home's source) › ⛶ › Sideways › ✓; Size › Live; Set › dialog › Cancel; C6; Set › dialog › OK › Set wallpaper › Home screen | ✓: `…NASA… on HOME, sideways`; Cancel: `Set: no pick, nothing saved`, no `⛶'s parts cleared`, C6 `nasa.sideways=true`; the pick: Toast WS, `Set: Size auto → live, ⛶'s parts cleared`, `wallpaper shown live: …NASA… on HOME` without `, sideways`, `live.sideways=false`, the engine draws NASA upright; C6 nothing; C2, C5 as T35 | **T0** |
 
 Not in the list (lower value or hard to trigger): D8 (S8, a race), K11/K12 (A-H answers), K16, K17/K18
 and X9 (need the daily switch off with a lock-only engine), X1–X3 (hand-picked Live while stored Live),

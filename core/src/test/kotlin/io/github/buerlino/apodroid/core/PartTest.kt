@@ -119,4 +119,13 @@ class PartTest {
         assertNull(parts.forPost(post.copy(imageUrl = "https://example.com/b.jpg")))
         assertNull(parts.forPost(post.copy(date = date.plusDays(1))))
     }
+
+    @Test
+    fun aSetThatChangesSizeKeepsNoPart() {
+        // 1.0.2: Size is above ⛶; a part (sideways, whole, a dragged frame) goes with a new Size.
+        val parts = mapOf(Source.APOD to Part(date, url, 0.25f, true, true), Source.NASA to Part(date, url, null, false, false))
+        for (was in Size.entries) for (now in Size.entries) {
+            assertEquals("$was → $now", if (was == now) parts else emptyMap<Source, Part>(), partsAfterSet(was, now, parts))
+        }
+    }
 }
